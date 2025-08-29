@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+  <title>棒球賽事｜UX Flow Prototype</title>
+  <style>
+    :root{
+      --bg:#0b0f14; --panel:#121821; --muted:#8aa0b2; --primary:#3aa3ff; --accent:#3cffb0;
+      --danger:#ff5666; --text:#e8f0f8; --card:#0f141c; --border:#1b2532; --shadow:0 8px 24px rgba(0,0,0,.35);
+      --radius:14px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans TC","PingFang TC",sans-serif;}
+    a{color:inherit;text-decoration:none}
+    .app{max-width:460px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+    header{position:sticky;top:0;z-index:10;background:linear-gradient(180deg,#0b0f14, rgba(11,15,20,.85));backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--border)}
+    .topbar{display:flex;align-items:center;gap:12px;padding:14px 16px}
+    .back{width:28px;height:28px;border-radius:50%;border:1px solid var(--border);display:grid;place-items:center}
+    .title{font-weight:800;letter-spacing:.2px}
+    .chip{margin-left:auto;font-size:12px;padding:6px 10px;border-radius:999px;background:#0e1520;border:1px solid var(--border);color:var(--muted)}
+    main{flex:1;display:flex;flex-direction:column;gap:12px;padding:12px 12px 86px}
+    .panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .row{display:flex;align-items:center;justify-content:space-between;padding:10px 12px}
+    .hint{color:var(--muted);font-size:12px}
+    .btn{padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:#0e1622;color:#fff}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px}
+    .list{display:flex;flex-direction:column;gap:10px}
+    .game{display:flex;align-items:center;gap:12px}
+    .logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#123,#245);display:grid;place-items:center;font-weight:800;box-shadow:var(--shadow)}
+    .meta{color:var(--muted);font-size:12px}
+    .score{font-variant-numeric:tabular-nums;font-weight:800}
+    nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(10,14,20,.9);backdrop-filter: blur(8px);border-top:1px solid var(--border)}
+    .tabs{max-width:460px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
+    .tab{padding:12px 8px;text-align:center;color:var(--muted);font-size:12px}
+    .tab.active{color:#fff;font-weight:700}
+    /* scoreboard block */
+    .scoreboard{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:10px 16px 14px}
+    .team{display:flex;align-items:center;gap:10px}
+    .team .name{font-weight:700}
+    .scoreBig{font-size:28px;font-weight:800;letter-spacing:.5px}
+    /* subtitles */
+    .subtitles{padding:10px 12px;line-height:1.45;max-height:120px;overflow:auto;scroll-behavior:smooth;background:var(--card)}
+    .subtitle-item{opacity:.85;margin:6px 0}
+    .subtitle-item.now{opacity:1}
+    .subtitle-item.now::before{content:"LIVE";font-size:10px;padding:2px 6px;margin-right:8px;border-radius:999px;background:var(--primary);color:#00131f;font-weight:800;vertical-align:1px}
+    .kw{font-weight:800;color:#fff}
+    /* chart */
+    canvas{width:100%;height:140px;border-radius:10px;background:linear-gradient(180deg,#0c131c,#0a1118);border:1px solid var(--border)}
+    .legend{display:flex;gap:10px;font-size:12px;color:var(--muted)}
+    .legend .sw{width:10px;height:10px;border-radius:3px;background:var(--primary)}
+    .legend .sw2{width:10px;height:10px;border-radius:3px;background:var(--danger)}
+    /* timeline */
+    .timeline{display:flex;gap:8px;overflow:auto;padding:10px}
+    .pill{flex:0 0 auto;padding:8px 12px;border-radius:999px;border:1px solid var(--border);background:#0f1722;color:var(--muted);font-size:13px;display:flex;align-items:center;gap:8px}
+    .pill .badge{width:8px;height:8px;border-radius:50%}
+    .pill[data-type="HR"] .badge{background:var(--accent)}
+    .pill[data-type="K"] .badge{background:var(--danger)}
+    .pill[data-type="H"] .badge{background:#ffd166}
+    .pill.active{color:#fff;border-color:#2a3a52;box-shadow:inset 0 0 0 1px #2a3a52}
+    /* post-game tiles */
+    .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .tile{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px}
+    .big{font-size:24px;font-weight:800}
+    /* toast */
+    .toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#0e1824;color:#fff;padding:10px 14px;border-radius:999px;border:1px solid var(--border);opacity:0;pointer-events:none;transition:.25s;box-shadow:var(--shadow);font-size:13px}
+    .toast.show{opacity:1}
+    /* hide sections util */
+    .view{display:none}
+    .view.active{display:block}
+    .empty{padding:24px;text-align:center;color:var(--muted)}
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <header>
+    <div class="topbar">
+      <div class="back" id="backBtn" role="button" aria-label="返回">←</div>
+      <div class="title" id="title">今日賽事</div>
+      <div class="chip" id="chip"></div>
+    </div>
+  </header>
+
+  <!-- Views -->
+  <main>
+    <!-- HOME -->
+    <section id="home" class="view active">
+      <div class="panel">
+        <div class="row"><div>📅 今日賽事</div><div class="hint">點擊進入 Live</div></div>
+        <div class="list" id="gameList"></div>
+      </div>
+      <div class="panel">
+        <div class="row"><div>🗂️ 過往賽事</div><div class="hint">Demo 取 2 場</div></div>
+        <div class="list" id="pastList"></div>
+      </div>
+    </section>
+
+    <!-- GAME (LIVE) -->
+    <section id="game" class="view">
+      <div class="scoreboard">
+        <div class="team">
+          <div class="logo" id="homeLogo">H</div>
+          <div><div class="name" id="homeName">桃猿</div><div class="meta" id="homeMeta">攻</div></div>
+        </div>
+        <div class="scoreBig" id="score">3 : 2</div>
+        <div class="team" style="justify-content:end">
+          <div><div class="name" id="awayName" style="text-align:right">兄弟</div><div class="meta" id="awayMeta" style="justify-content:end">投手數 82</div></div>
+          <div class="logo" id="awayLogo">A</div>
+        </div>
+      </div>
+
+      <section class="panel">
+        <div class="row"><div>🎙️ 語音字幕</div><button class="btn" id="autoBtn">自動捲動：開</button></div>
+        <div class="subtitles" id="subs" aria-live="polite"></div>
+      </section>
+
+      <section class="panel">
+        <div class="row">
+          <div>📈 勝率預測</div>
+          <div class="legend"><span><i class="sw"></i>主隊</span><span><i class="sw2"></i>客隊</span></div>
+          <div class="score" id="probVal">主隊 62%</div>
+        </div>
+        <div class="card"><canvas id="probChart" width="360" height="140" aria-label="勝率折線圖"></canvas></div>
+        <div class="row hint">提示：點下方事件，會標記關鍵點</div>
+      </section>
+
+      <section class="panel">
+        <div class="row"><div>⏱️ 比賽時間軸</div><div class="hint">1局 → 9局</div></div>
+        <div class="timeline" id="timeline" role="list"></div>
+      </section>
+
+      <div class="empty">➡️ 完成 live 後可前往「賽後總結」頁</div>
+    </section>
+
+    <!-- POSTGAME -->
+    <section id="post" class="view">
+      <div class="panel">
+        <div class="row"><div>🏁 賽後總結</div><button class="btn" id="shareBtn">分享/匯出</button></div>
+        <div class="tiles">
+          <div class="tile"><div class="hint">最終比分</div><div class="big" id="finalScore">5 : 3</div></div>
+          <div class="tile"><div class="hint">勝負</div><div class="big" id="winner">主隊勝</div></div>
+          <div class="tile"><div class="hint">關鍵事件</div><div id="keyEvt">5上 2分砲</div></div>
+          <div class="tile"><div class="hint">模型指標</div><div id="metrics">ASR 92% · 預測 68%</div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="row"><div>📜 事件回放</div><div class="hint">點選可跳至 Live</div></div>
+        <div class="list" id="postEvents"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Nav -->
+  <nav>
+    <div class="tabs">
+      <a class="tab" id="tabHome">首頁</a>
+      <a class="tab" id="tabGame">Live</a>
+      <a class="tab" id="tabPost">賽後</a>
+    </div>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+// ---------------- Demo Data ----------------
+const games = [
+  {id:1, home:"樂天桃猿", away:"中信兄弟", time:"19:00", state:"LIVE · 7下", score:"3:2", league:"CPBL"},
+  {id:2, home:"統一7-ELEVEn獅", away:"味全龍", time:"17:05", state:"20:45 結束", score:"5:6", league:"CPBL"},
+];
+const subsData = [
+  {t:"7下", text:"打者拉回一壘側界外球，球速 148km/h", kw:""},
+  {t:"7下", text:"外角速球被放過，好球！", kw:"好球"},
+  {t:"7下", text:"變化球落地，壞球一顆", kw:"壞球"},
+  {t:"6下", text:"高飛犧牲打，三壘跑者回本壘得分！", kw:"得分"},
+  {t:"6上", text:"三振！漂亮的曲球收尾", kw:"三振"},
+  {t:"5上", text:"揮棒！打深遠左外野——全壘打！！！兩分進帳", kw:"全壘打"},
+  {t:"4下", text:"二壘安打，形成得點圈", kw:"安打"},
+];
+const probSeries = [38,42,45,58,61,65,62];
+const timelineEvents = [
+  {label:"1上", type:"H",  info:"一壘安打"},
+  {label:"3下", type:"K",  info:"三振"},
+  {label:"4下", type:"H",  info:"二壘安打"},
+  {label:"5上", type:"HR", info:"兩分全壘打", probIndex:5},
+  {label:"6上", type:"K",  info:"關鍵三振"},
+  {label:"6下", type:"H",  info:"高飛犧牲打得分", probIndex:4},
+  {label:"7下", type:"K",  info:"邊角好球三振", probIndex:6},
+];
+
+// ---------------- Routing ----------------
+const views = {home:document.getElementById('home'), game:document.getElementById('game'), post:document.getElementById('post')};
+const titleEl = document.getElementById('title');
+const chipEl = document.getElementById('chip');
+const tabs = {home:document.getElementById('tabHome'), game:document.getElementById('tabGame'), post:document.getElementById('tabPost')};
+const backBtn = document.getElementById('backBtn');
+backBtn.addEventListener('click', ()=>{
+  if(location.hash.startsWith('#/game')) location.hash = '#/home';
+  else if(location.hash.startsWith('#/post')) location.hash = '#/game/1';
+  else history.back();
+});
+
+function setActiveTab(key){
+  Object.values(tabs).forEach(t=>t.classList.remove('active'));
+  if(tabs[key]) tabs[key].classList.add('active');
+}
+tabs.home.onclick = ()=>location.hash = '#/home';
+tabs.game.onclick = ()=>location.hash = '#/game/1';
+tabs.post.onclick = ()=>location.hash = '#/post/1';
+
+function showView(id){
+  Object.values(views).forEach(v=>v.classList.remove('active'));
+  views[id].classList.add('active');
+}
+
+function route(){
+  const h = location.hash || '#/home';
+  if(h.startsWith('#/home')){
+    showView('home'); setActiveTab('home');
+    titleEl.textContent = '今日賽事'; chipEl.textContent='';
+    renderHome();
+  }else if(h.startsWith('#/game')){
+    showView('game'); setActiveTab('game');
+    titleEl.textContent = `${games[0].away} @ ${games[0].home}`; chipEl.textContent=games[0].state;
+    renderGame();
+  }else if(h.startsWith('#/post')){
+    showView('post'); setActiveTab('post');
+    titleEl.textContent = '賽後總結'; chipEl.textContent='Demo';
+    renderPost();
+  }
+}
+window.addEventListener('hashchange', route);
+
+// ---------------- Home ----------------
+function gameCard(g){
+  return `<a class="card" href="#/game/${g.id}" aria-label="${g.away} @ ${g.home}">
+    <div class="game">
+      <div class="logo">${g.home.slice(0,1)}</div>
+      <div style="flex:1">
+        <div style="font-weight:700">${g.away} @ ${g.home}</div>
+        <div class="meta">${g.league} · ${g.time}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="score">${g.score}</div>
+        <div class="meta">${g.state}</div>
+      </div>
+    </div>
+  </a>`;
+}
+function renderHome(){
+  document.getElementById('gameList').innerHTML = games.map(gameCard).join('');
+  document.getElementById('pastList').innerHTML = [games[1]].map(gameCard).join('');
+}
+
+// ---------------- Game (Live) ----------------
+const subsEl = document.getElementById('subs');
+const probCanvas = document.getElementById('probChart'); const ctx = probCanvas.getContext('2d');
+const timelineEl = document.getElementById('timeline');
+const probValEl = document.getElementById('probVal');
+let autoScroll = true; document.getElementById('autoBtn').onclick = ()=>{
+  autoScroll = !autoScroll; document.getElementById('autoBtn').textContent = "自動捲動："+(autoScroll?"開":"關");
+};
+
+function renderSubs(){
+  subsEl.innerHTML = subsData.map((s,i)=>`
+    <div class="subtitle-item ${i===0?'now':''}"><span class="time">${s.t}</span> · <span>${s.text.replace(s.kw, s.kw?'<span class="kw">'+s.kw+'</span>':s.kw)}</span></div>
+  `).join('');
+}
+function drawChart(series, markerIndex=null){
+  const w = probCanvas.width, h = probCanvas.height, pad=16;
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle="rgba(255,255,255,.07)"; ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){ const y = pad + i*(h-2*pad)/4; ctx.beginPath(); ctx.moveTo(pad,y); ctx.lineTo(w-pad,y); ctx.stroke(); }
+  const n = series.length; const min=0, max=100; const xStep=(w-2*pad)/(n-1);
+  ctx.beginPath();
+  for(let i=0;i<n;i++){ const x = pad + i*xStep; const y = pad + (1 - (series[i]-min)/(max-min))*(h-2*pad); if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); }
+  ctx.strokeStyle="#3aa3ff"; ctx.lineWidth=2; ctx.stroke();
+  if(markerIndex!==null){ const x = pad + markerIndex*xStep; const y = pad + (1 - (series[markerIndex]-min)/(max-min))*(h-2*pad);
+    ctx.fillStyle = "#3cffb0"; ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle="rgba(60,255,176,.35)"; ctx.setLineDash([4,4]); ctx.beginPath(); ctx.moveTo(x,pad); ctx.lineTo(x,h-pad); ctx.stroke(); ctx.setLineDash([]);
+  }
+}
+function renderTimeline(){
+  timelineEl.innerHTML = timelineEvents.map((e,i)=>`
+    <button class="pill" data-i="${i}" data-type="${e.type}" role="listitem"><span class="badge"></span> <strong>${e.label}</strong> ${e.info}</button>
+  `).join('');
+  timelineEl.querySelectorAll('.pill').forEach(btn=>btn.addEventListener('click', onPillClick));
+}
+function onPillClick(e){
+  timelineEl.querySelectorAll('.pill').forEach(b=>b.classList.remove('active'));
+  const btn = e.currentTarget; btn.classList.add('active');
+  const i = +btn.dataset.i; const ev = timelineEvents[i];
+  const items = [...subsEl.querySelectorAll('.subtitle-item')];
+  const target = items.find(n=>n.textContent.includes(ev.label)) || items[0];
+  items.forEach(n=>n.classList.remove('now')); target.classList.add('now'); target.scrollIntoView({block:'nearest'});
+  const pi = ev.probIndex ?? null; drawChart(probSeries, pi); if(pi!==null){ probValEl.textContent = `主隊 ${probSeries[pi]}%`; }
+  showToast(`已跳至：${ev.label} · ${ev.info}`);
+}
+let idx = 0;
+function runTicker(){
+  setInterval(()=>{
+    idx = (idx + 1) % subsData.length;
+    const items = subsEl.querySelectorAll('.subtitle-item');
+    items.forEach(el=>el.classList.remove('now'));
+    items[idx].classList.add('now');
+    if(autoScroll){ items[idx].scrollIntoView({block:'nearest'}); }
+  }, 3000);
+}
+function renderGame(){
+  renderSubs(); drawChart(probSeries, null); renderTimeline(); probValEl.textContent = `主隊 ${probSeries.at(-1)}%`; if(!window._ticker){ runTicker(); window._ticker = true; }
+}
+
+// ---------------- Postgame ----------------
+function renderPost(){
+  document.getElementById('finalScore').textContent = "5 : 3";
+  document.getElementById('winner').textContent = "主隊勝";
+  document.getElementById('keyEvt').textContent = "5上 · 兩分全壘打";
+  document.getElementById('metrics').textContent = "ASR 92% · 預測 68%";
+  document.getElementById('postEvents').innerHTML = timelineEvents.map(e=>`
+    <a class="card" href="#/game/1">
+      <div><strong>${e.label}</strong> — ${e.info}</div>
+      <div class="meta">點擊回到 Live 位置</div>
+    </a>
+  `).join('');
+}
+document.getElementById('shareBtn').onclick = ()=>{
+  const text = `賽後總結｜最終 5:3 · 關鍵：5上兩分砲 · 模型 ASR 92% / 預測 68%`;
+  if(navigator.share){ navigator.share({title:"賽後總結",text, url:location.href}).catch(()=>{}); showToast("已呼叫系統分享"); }
+  else { navigator.clipboard.writeText(text); showToast("內容已複製，可貼上分享"); }
+}
+
+// ---------------- Toast ----------------
+const toast = document.getElementById('toast');
+function showToast(text){ toast.textContent = text; toast.classList.add('show'); setTimeout(()=>toast.classList.remove('show'), 1600); }
+
+// Init
+route(); // first render
+</script>
+</body>
+</html>

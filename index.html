@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>棒球專題 UI/UX Prototype（桌面版入口）</title>
+  <style>
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans TC","PingFang TC",sans-serif;margin:0;background:#0b0f14;color:#e8f0f8}
+    .wrap{max-width:960px;margin:0 auto;padding:32px 20px}
+    h1{margin:0 0 8px}
+    .desc{color:#9ab0c2;margin-bottom:20px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:16px}
+    .card{background:#121821;border:1px solid #1b2532;border-radius:14px;padding:16px}
+    .card h3{margin:0 0 6px}
+    a.btn{display:inline-block;margin-top:10px;padding:10px 14px;border-radius:10px;border:1px solid #2a3a52;color:#e8f0f8;text-decoration:none;background:#0e1622}
+    code{background:#0f141c;border:1px solid #1b2532;border-radius:6px;padding:2px 6px}
+    footer{margin-top:28px;color:#9ab0c2}
+    .tip{background:#0f141c;border:1px solid #1b2532;border-radius:12px;padding:12px;margin-top:18px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>棒球專題 UI/UX Prototype（桌面版入口）</h1>
+    <div class="desc">直接點下面任一按鈕即可在瀏覽器開啟互動 Demo。建議使用 Chrome 或 Edge。</div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Live UI（單頁版）</h3>
+        <div>計分板、字幕自動捲動、勝率折線圖、時間軸互動。</div>
+        <a class="btn" href="./baseball_live_ui_mobile.html" target="_blank">開啟 live_UI.html</a>
+      </div>
+      <div class="card">
+        <h3>UX Flow（多頁版）</h3>
+        <div>首頁 → Live → 賽後；含底部分頁與返回鈕。使用 hash 路由。</div>
+        <a class="btn" href="./baseball_ux_flow_mobile.html" target="_blank">開啟 ux_flow.html</a>
+      </div>
+      <div class="card">
+        <h3>簡化互動版（最穩）</h3>
+        <div>不使用路由，任何環境可點擊時間軸標記關鍵點。</div>
+        <a class="btn" href="./baseball_ux_demo_simple.html" target="_blank">開啟 simple_demo.html</a>
+      </div>
+    </div>
+
+    <div class="tip">
+      <strong>使用方式（Windows）：</strong><br>
+      1) 解壓縮後，雙擊 <code>index.html</code> 開啟入口頁（或右鍵 → 以 Chrome/Edge 開啟）<br>
+      2) 點上方按鈕開啟各個 demo。<br>
+      3) 想要自動重新載入，可用 VS Code 安裝 Live Server 外掛。
+    </div>
+
+    <footer>若要上線公開，請將其中一個檔案改名為 <code>index.html</code> 後部署至 GitHub Pages / Netlify / Vercel。</footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+  <title>棒球賽事｜Live UI Prototype</title>
+  <style>
+    :root{
+      --bg:#0b0f14;
+      --panel:#121821;
+      --muted:#8aa0b2;
+      --primary:#3aa3ff;
+      --accent:#3cffb0;
+      --danger:#ff5666;
+      --text:#e8f0f8;
+      --card:#0f141c;
+      --border:#1b2532;
+      --shadow: 0 8px 24px rgba(0,0,0,.35);
+      --radius:14px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans TC","PingFang TC",sans-serif;}
+    .app{
+      max-width:460px;
+      margin:0 auto;
+      min-height:100dvh;
+      display:flex;
+      flex-direction:column;
+    }
+    header{
+      position:sticky;top:0;z-index:10;
+      background:linear-gradient(180deg,#0b0f14, rgba(11,15,20,.85));
+      backdrop-filter:saturate(1.4) blur(8px);
+      border-bottom:1px solid var(--border);
+    }
+    .topbar{
+      display:flex;align-items:center;gap:12px;
+      padding:14px 16px;
+    }
+    .back{width:28px;height:28px;border-radius:50%;border:1px solid var(--border);display:grid;place-items:center}
+    .title{font-weight:700;letter-spacing:.2px}
+    .chip{
+      margin-left:auto;
+      font-size:12px;padding:6px 10px;border-radius:999px;
+      background:#0e1520;border:1px solid var(--border);color:var(--muted);
+    }
+    /* Scoreboard */
+    .scoreboard{
+      display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+      gap:10px;padding:10px 16px 14px;
+    }
+    .team{display:flex;align-items:center;gap:10px}
+    .team .logo{
+      width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#123,#245);
+      display:grid;place-items:center;font-weight:800;
+      box-shadow: var(--shadow);
+    }
+    .team .name{font-weight:700}
+    .score{
+      font-variant-numeric:tabular-nums;
+      font-size:28px;font-weight:800;letter-spacing:.5px;
+    }
+    .meta{display:flex;gap:8px;align-items:center; color:var(--muted);}
+    .meta .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block}
+    .panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+    main{flex:1;display:flex;flex-direction:column;gap:12px;padding:12px 12px 86px}
+    /* Live subtitles */
+    .subtitles{
+      padding:10px 12px; line-height:1.45;
+      max-height:120px; overflow:auto; scroll-behavior:smooth;
+      background:var(--card);
+    }
+    .subtitle-item{opacity:.85;margin:6px 0}
+    .subtitle-item .kw{font-weight:800;color:#fff}
+    .subtitle-item.now{opacity:1}
+    .subtitle-item.now::before{
+      content:"LIVE";font-size:10px;padding:2px 6px;margin-right:8px;border-radius:999px;
+      background:var(--primary);color:#00131f;font-weight:800;vertical-align:1px;
+    }
+    /* Win prob */
+    .prob-wrap{padding:10px 10px 6px}
+    .prob-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+    .prob-head .val{margin-left:auto;font-weight:800}
+    canvas{width:100%;height:140px;border-radius:10px;background:linear-gradient(180deg,#0c131c,#0a1118);border:1px solid var(--border)}
+    /* Timeline */
+    .timeline{display:flex;gap:8px;overflow:auto;padding:10px}
+    .pill{
+      flex:0 0 auto;
+      padding:8px 12px;border-radius:999px;border:1px solid var(--border);background:#0f1722;color:var(--muted);
+      font-size:13px;display:flex;align-items:center;gap:8px
+    }
+    .pill .badge{width:8px;height:8px;border-radius:50%}
+    .pill[data-type="HR"] .badge{background:var(--accent)}
+    .pill[data-type="K"]  .badge{background:var(--danger)}
+    .pill[data-type="H"]  .badge{background:#ffd166}
+    .pill.active{color:#fff;border-color:#2a3a52;box-shadow:inset 0 0 0 1px #2a3a52}
+    /* Bottom Nav */
+    nav{
+      position:fixed;left:0;right:0;bottom:0;z-index:20;
+      background:rgba(10,14,20,.9);backdrop-filter: blur(8px);
+      border-top:1px solid var(--border);
+    }
+    .tabs{max-width:460px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
+    .tab{padding:12px 8px;text-align:center;color:var(--muted);font-size:12px}
+    .tab.active{color:#fff;font-weight:700}
+    /* Toast */
+    .toast{
+      position:fixed;left:50%;bottom:76px;transform:translateX(-50%);
+      background:#0e1824;color:#fff;padding:10px 14px;border-radius:999px;border:1px solid var(--border);
+      opacity:0;pointer-events:none;transition:.25s;box-shadow:var(--shadow);font-size:13px
+    }
+    .toast.show{opacity:1}
+    /* Helpers */
+    .row{display:flex;align-items:center;justify-content:space-between;padding:10px 12px}
+    .hint{color:var(--muted);font-size:12px}
+    .btn{padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:#0e1622;color:#fff}
+    .legend{display:flex;gap:10px;font-size:12px;color:var(--muted)}
+    .legend span{display:flex;align-items:center;gap:6px}
+    .legend .sw{width:10px;height:10px;border-radius:3px;background:var(--primary)}
+    .legend .sw2{width:10px;height:10px;border-radius:3px;background:var(--danger)}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="topbar">
+      <div class="back" onclick="history.back()" aria-label="返回">←</div>
+      <div class="title">中信兄弟 @ 樂天桃猿</div>
+      <div class="chip" id="gameState">LIVE · 7下</div>
+    </div>
+    <div class="scoreboard">
+      <div class="team">
+        <div class="logo">B</div>
+        <div>
+          <div class="name">兄弟</div>
+          <div class="meta"><span class="dot"></span> 攻</div>
+        </div>
+      </div>
+      <div class="score" id="score">3 : 2</div>
+      <div class="team" style="justify-content:end">
+        <div>
+          <div class="name" style="text-align:right">桃猿</div>
+          <div class="meta" style="justify-content:end">投手數 82</div>
+        </div>
+        <div class="logo">R</div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="row">
+        <div>🎙️ 語音字幕</div>
+        <button class="btn" id="autoBtn">自動捲動：開</button>
+      </div>
+      <div class="subtitles" id="subs" aria-live="polite">
+        <!-- subtitles injected -->
+      </div>
+    </section>
+
+    <section class="panel prob-wrap">
+      <div class="prob-head">
+        <div>📈 勝率預測</div>
+        <div class="legend"><span><i class="sw"></i>桃猿</span><span><i class="sw2"></i>兄弟</span></div>
+        <div class="val"><span id="probVal">桃猿 62%</span></div>
+      </div>
+      <canvas id="probChart" width="360" height="140" aria-label="勝率折線圖"></canvas>
+      <div class="row hint">提示：點擊下方時間軸事件，圖表會標記關鍵點</div>
+    </section>
+
+    <section class="panel">
+      <div class="row"><div>⏱️ 比賽時間軸</div><div class="hint">1局 → 9局</div></div>
+      <div class="timeline" id="timeline" role="list">
+        <!-- pills injected -->
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <div class="tabs">
+      <div class="tab active">Live</div>
+      <div class="tab">數據</div>
+      <div class="tab">賽後</div>
+    </div>
+  </nav>
+
+  <div class="toast" id="toast">已跳至：第5局 上 · 全壘打</div>
+</div>
+
+<script>
+// -------- Fake demo data --------
+const subsData = [
+  {t: "7下", text: "打者拉回一壘側界外球，球速 148km/h", kw:""},
+  {t: "7下", text: "外角速球被放過，好球！", kw:"好球"},
+  {t: "7下", text: "變化球落地，壞球一顆", kw:"壞球"},
+  {t: "6下", text: "高飛犧牲打，三壘跑者回本壘得分！", kw:"得分"},
+  {t: "6上", text: "三振！漂亮的曲球收尾", kw:"三振"},
+  {t: "5上", text: "揮棒！打深遠左外野——全壘打！！！兩分進帳", kw:"全壘打"},
+  {t: "4下", text: "二壘安打，形成得點圈", kw:"安打"},
+];
+const probSeries = [38,42,45,58,61,65,62]; // 主隊桃猿
+const timelineEvents = [
+  {label:"1上", type:"H",  info:"一壘安打"},
+  {label:"3下", type:"K",  info:"三振"},
+  {label:"4下", type:"H",  info:"二壘安打"},
+  {label:"5上", type:"HR", info:"兩分全壘打", probIndex:5},
+  {label:"6上", type:"K",  info:"關鍵三振"},
+  {label:"6下", type:"H",  info:"高飛犧牲打得分", probIndex:4},
+  {label:"7下", type:"K",  info:"好球帶邊緣三振", probIndex:6},
+];
+
+// -------- Subtitles render --------
+const subsEl = document.getElementById('subs');
+function renderSubs(){
+  subsEl.innerHTML = subsData.map((s,i)=>`
+    <div class="subtitle-item ${i===0?'now':''}">
+      <span class="time">${s.t}</span> · 
+      <span>${s.text.replace(s.kw, s.kw?'<span class="kw">'+s.kw+'</span>':s.kw)}</span>
+    </div>`).join('');
+}
+renderSubs();
+
+// auto scroll toggle
+let autoScroll = true;
+document.getElementById('autoBtn').onclick = ()=>{
+  autoScroll = !autoScroll;
+  document.getElementById('autoBtn').textContent = "自動捲動："+(autoScroll?"開":"關");
+};
+
+// simulate new line every 3s
+let idx = 0;
+setInterval(()=>{
+  idx = (idx + 1) % subsData.length;
+  const items = subsEl.querySelectorAll('.subtitle-item');
+  items.forEach(el=>el.classList.remove('now'));
+  items[idx].classList.add('now');
+  if(autoScroll){
+    items[idx].scrollIntoView({block:'nearest'});
+  }
+}, 3000);
+
+// -------- Win probability mini chart --------
+const canvas = document.getElementById('probChart');
+const ctx = canvas.getContext('2d');
+
+function drawChart(series, markerIndex=null){
+  const w = canvas.width, h = canvas.height, pad=16;
+  ctx.clearRect(0,0,w,h);
+
+  // grid
+  ctx.strokeStyle = "rgba(255,255,255,.07)";
+  ctx.lineWidth = 1;
+  for(let i=0;i<=4;i++){
+    const y = pad + i*(h-2*pad)/4;
+    ctx.beginPath(); ctx.moveTo(pad,y); ctx.lineTo(w-pad,y); ctx.stroke();
+  }
+
+  // area path
+  const n = series.length;
+  const min = 0, max = 100;
+  const xStep = (w-2*pad)/(n-1);
+  ctx.beginPath();
+  for(let i=0;i<n;i++){
+    const x = pad + i*xStep;
+    const y = pad + (1 - (series[i]-min)/(max-min)) * (h-2*pad);
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.strokeStyle = "#3aa3ff";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // marker
+  if(markerIndex!==null){
+    const x = pad + markerIndex*xStep;
+    const y = pad + (1 - (series[markerIndex]-min)/(max-min)) * (h-2*pad);
+    ctx.fillStyle = "#3cffb0";
+    ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2); ctx.fill();
+    // vertical guide
+    ctx.strokeStyle = "rgba(60,255,176,.35)";
+    ctx.setLineDash([4,4]); ctx.beginPath(); ctx.moveTo(x,pad); ctx.lineTo(x,h-pad); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+}
+drawChart(probSeries, null);
+document.getElementById('probVal').textContent = `桃猿 ${probSeries.at(-1)}%`;
+
+// -------- Timeline pills --------
+const tl = document.getElementById('timeline');
+function renderTimeline(){
+  tl.innerHTML = timelineEvents.map((e,i)=>`
+    <button class="pill" data-i="${i}" data-type="${e.type}" role="listitem" aria-label="${e.label} ${e.info}">
+      <span class="badge"></span> <strong>${e.label}</strong> ${e.info}
+    </button>
+  `).join('');
+  tl.querySelectorAll('.pill').forEach(btn=>btn.addEventListener('click', onPillClick));
+}
+renderTimeline();
+
+// toast
+const toast = document.getElementById('toast');
+function showToast(text){
+  toast.textContent = text;
+  toast.classList.add('show');
+  setTimeout(()=>toast.classList.remove('show'), 1600);
+}
+
+function onPillClick(e){
+  tl.querySelectorAll('.pill').forEach(b=>b.classList.remove('active'));
+  const btn = e.currentTarget;
+  btn.classList.add('active');
+  const i = +btn.dataset.i;
+  const ev = timelineEvents[i];
+
+  // move subtitles to closest matching time segment
+  const items = [...subsEl.querySelectorAll('.subtitle-item')];
+  const target = items.find(n=>n.textContent.includes(ev.label)) || items[0];
+  items.forEach(n=>n.classList.remove('now'));
+  target.classList.add('now');
+  target.scrollIntoView({block:'nearest'});
+
+  // mark chart point if defined
+  const pi = ev.probIndex ?? null;
+  drawChart(probSeries, pi);
+  if(pi!==null){
+    document.getElementById('probVal').textContent = `桃猿 ${probSeries[pi]}%`;
+  }
+  showToast(`已跳至：${ev.label} · ${ev.info}`);
+}
+
+// small live ticker for score / state
+let inning = 7;
+setInterval(()=>{
+  inning = Math.min(inning+1,9);
+  document.getElementById('gameState').textContent = inning<9 ? `LIVE · ${inning}${inning%2?'下':'上'}` : "LIVE";
+}, 8000);
+</script>
+</body>
+</html>
